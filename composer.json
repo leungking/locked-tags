@@ -1,0 +1,27 @@
+{
+  "autoload": {
+    "psr-4": {
+      "Hooey\\LockedTags\\": "src/"
+    }
+  },
+  "description": "Shows restricted boards in the sidebar with a lock for users without access (directory metadata only, content stays hidden), and suppresses discussion event posts (stickied/renamed/tagged).",
+  "extra": {
+    "flarum-extension": {
+      "icon": {
+        "backgroundColor": "#147A8A",
+        "color": "#ffffff",
+        "name": "fas fa-lock"
+      },
+      "title": "带锁版块目录"
+    }
+  },
+  "license": "MIT",
+  "name": "leungking/locked-tags",
+  "require": {
+    "flarum/core": "^2.1",
+    "flarum/tags": "^2.1",
+    "php": "^8.3"
+  },
+  "type": "flarum-extension",
+  "version": "1.1.3"
+}
