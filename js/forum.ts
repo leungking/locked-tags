@@ -28,6 +28,7 @@ interface BoardEntry {
 
 let directory: BoardEntry[] | null = null;
 let directoryLoading = false;
+let directoryRetries = 0;
 
 // Fetch the board directory; safe to call repeatedly. navItems /
 // TagsPage call this when directory is still null (e.g. sidebar
@@ -42,11 +43,19 @@ function loadDirectory(): void {
     .then((res: any) => {
       directory = (res && res.data) || null;
       directoryLoading = false;
+      directoryRetries = 0;
       if (m && m.redraw) m.redraw();
     })
     .catch(() => {
       directory = null;
       directoryLoading = false;
+      // Self-heal: a failed first fetch (e.g. during a deploy)
+      // must not leave /tags on the stock accessible-only tiles
+      // (8 cards, locked board missing) until manual refresh.
+      if (directoryRetries < 5) {
+        directoryRetries++;
+        setTimeout(() => { loadDirectory(); if (m && m.redraw) m.redraw(); }, 1000 * directoryRetries);
+      }
     });
 }
 
@@ -208,6 +217,7 @@ app.initializers.add('leungking-locked-tags', () => {
         const seen = new Set<string>();
         tiles.children.forEach((tile: any) => {
           if (!tile || typeof tile !== 'object' || !tile.attrs) return;
+          directory!.forEach((b) => { if (textOf(tile).includes(b.name)) seen.add(b.name); });
           const idx = directory!.findIndex((b) => b.accessible && textOf(tile).includes(b.name));
           if (idx < 0) return;
           const board = directory![idx];
