@@ -160,3 +160,41 @@
 }
 
 .HooeyAuthHint{background:#eef6f8;border:1px solid #cfe3e9;color:#33565f;border-radius:9px;padding:11px 13px;margin-bottom:16px;font-size:13.5px;line-height:1.65;text-align:left}
+
+// Infinite-scroll end hint + back-to-top button (below the
+// language capsule at bottom:84px, so the two never overlap).
+.HooeyListEnd {
+  text-align: center;
+  color: var(--muted-color, #667c84);
+  font-size: 13px;
+  padding: 18px 0 26px;
+}
+.HooeyBackToTop {
+  position: fixed;
+  right: 14px;
+  bottom: 20px;
+  z-index: 1039;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #0f766e;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f766e;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  &:hover {
+    background: #0f766e;
+    color: #fff;
+  }
+}

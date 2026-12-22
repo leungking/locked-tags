@@ -279,3 +279,110 @@ function injectAuthHints(): void {
 if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
   new MutationObserver(() => injectAuthHints()).observe(document.documentElement, { childList: true, subtree: true });
 }
+
+// --- Infinite scroll + back-to-top ---
+// Core DiscussionList only renders a "load more" button (no scroll
+// loading); core PostStream already auto-loads on scroll, its button
+// is observed too as a harmless fallback. We auto-click the core
+// button once it comes within 600px of the viewport, so neighbours
+// just keep scrolling. Each button element is clicked at most once
+// (core replaces it with a spinner while loading, then renders a
+// fresh button if another page exists), which prevents duplicates.
+// The button stays in the DOM as a manual fallback.
+let hooeyAutoLoaded = false;
+function hooeyWatchLoadMore(): void {
+  try {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const btn = entry.target as HTMLButtonElement;
+          if (!entry.isIntersecting || btn.dataset.hooeyAutoClicked) return;
+          btn.dataset.hooeyAutoClicked = '1';
+          hooeyAutoLoaded = true;
+          io.unobserve(btn);
+          btn.click();
+        });
+      },
+      { rootMargin: '600px 0px' }
+    );
+    const scan = () => {
+      document
+        .querySelectorAll<HTMLButtonElement>(
+          '.DiscussionList-loadMore button:not([data-hooey-watched]), .PostStream-loadMore button:not([data-hooey-watched])'
+        )
+        .forEach((btn) => {
+          btn.dataset.hooeyWatched = '1';
+          io.observe(btn);
+        });
+      // End-of-list hint: only after at least one auto-load, when the
+      // list has items, no button and no spinner remain.
+      if (hooeyAutoLoaded) {
+        document.querySelectorAll('.DiscussionList-loadMore').forEach((box) => {
+          const list = box.closest('.DiscussionList');
+          if (
+            list &&
+            list.querySelector('.DiscussionList-discussions > li') &&
+            !box.querySelector('button') &&
+            !box.querySelector('.LoadingIndicator') &&
+            !box.querySelector('.HooeyListEnd')
+          ) {
+            const end = document.createElement('div');
+            end.className = 'HooeyListEnd';
+            end.textContent = '— 已经到底啦 —';
+            box.appendChild(end);
+          }
+        });
+      }
+    };
+    scan();
+    new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) { /* never break scrolling */ }
+}
+
+// Back-to-top: core has no such button. Floating round button at
+// bottom-right, below the language capsule (bottom:84px), appears
+// after scrolling one viewport, smooth-scrolls to top.
+function hooeyBackToTop(): void {
+  try {
+    if (document.querySelector('.HooeyBackToTop')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'HooeyBackToTop';
+    btn.setAttribute('aria-label', '回到顶部');
+    btn.title = '回到顶部';
+    btn.innerHTML = '<i class="icon fas fa-arrow-up" aria-hidden="true"></i>';
+    btn.addEventListener('click', () => {
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+    document.body.appendChild(btn);
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      btn.classList.toggle('is-visible', window.scrollY > window.innerHeight);
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+    update();
+  } catch (e) { /* never break the page */ }
+}
+if (typeof document !== 'undefined') {
+  const hooeyInitScroll = () => {
+    hooeyWatchLoadMore();
+    hooeyBackToTop();
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hooeyInitScroll);
+  } else {
+    hooeyInitScroll();
+  }
+}
