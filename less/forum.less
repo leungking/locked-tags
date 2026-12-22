@@ -15,12 +15,14 @@
 }
 
 // Display fallback: discussion event posts (stickied / renamed /
-// tagged / locked) are deleted server-side by SuppressEventPosts;
-// hide any that somehow survive so threads show content only.
-.Post--discussionStickied,
-.Post--discussionRenamed,
-.Post--discussionTagged,
-.Post--discussionLocked {
+// tagged / locked / ...) are deleted server-side by
+// SuppressEventPosts; hide any that somehow survive (e.g. ones
+// created before the listener existed) so threads show content
+// only. Core EventPost renders class "EventPost" plus
+// "<Type>Post" (e.g. DiscussionStickiedPost) — there is no
+// "Post--<type>" class, so match .EventPost to cover every
+// current and future event type.
+.EventPost {
   display: none;
 }
 
