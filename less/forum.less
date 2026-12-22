@@ -1,0 +1,158 @@
+// Locked board entries in the sidebar: markup identical to native
+// TagLinkButton (<a class="TagLinkButton hasIcon LinkButton">), so
+// sideNav.less `.Dropdown-menu > li > a` layout applies unchanged.
+// Only mute slightly and style the appended lock icon. Do NOT add
+// width/padding/justify rules here: .Button padding was the cause
+// of the ~16px right shift vs native rows.
+.HooeyLockedTag {
+  cursor: pointer;
+  opacity: 0.75;
+
+  .HooeyLockedTag-lock {
+    font-size: 11px;
+    opacity: 0.7;
+  }
+}
+
+// Display fallback: discussion event posts (stickied / renamed /
+// tagged / locked) are deleted server-side by SuppressEventPosts;
+// hide any that somehow survive so threads show content only.
+.Post--discussionStickied,
+.Post--discussionRenamed,
+.Post--discussionTagged,
+.Post--discussionLocked {
+  display: none;
+}
+
+// Board cards on the tags page: background image (official
+// 深铁璟城 aerial rendering crops, hosted in /assets/board-bg/)
+// with a dark overlay so white title/description stay readable.
+// Board color remains the --tag-bg fallback under the image.
+.TagTile.HooeyBoardBg {
+  background-size: cover;
+  background-position: center;
+
+  .TagTile-info {
+    // Flat uniform overlay (not per-card gradient): identical on
+    // every tile so the 3x3 mosaic has no seam brightness jumps.
+    background: rgba(0, 0, 0, 0.46);
+    color: #fff;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.54);
+    }
+  }
+  .TagTile-name,
+  .TagTile-description {
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 8px rgba(0, 0, 0, 0.55);
+  }
+  .TagTile-description {
+    font-size: 15px;
+    font-weight: 500;
+    opacity: 1;
+  }
+  .TagTile-lastPostedDiscussion {
+    background: rgba(0, 0, 0, 0.38);
+    color: #fff;
+    margin: 0;
+    padding-inline: 20px;
+    border-block-start-color: rgba(255, 255, 255, 0.25);
+  }
+}
+.HooeyLockedTile {
+  .TagTile-info {
+    cursor: pointer;
+  }
+  .HooeyLockedTile-lock {
+    font-size: 14px;
+    opacity: 0.85;
+  }
+}
+
+// 3x3 grid picture: tiles in board order form the COMPLETE
+// panorama (4509x3156, aspect 1.4287, no crop: river bend top,
+// road bottom). Tile aspect = image aspect (1503/1052).
+// Zero gap/margin + square corners + flat uniform overlay keep the
+// mosaic seamless at desktop 3-column; fixed aspect ratio +
+// background-size 100% preserves tile continuity. Recent-post
+// line hidden for continuity.
+.TagTiles.HooeyGrid {
+  gap: 0;
+
+  .TagTile.HooeyBoardBg {
+    // Core TagTiles.less fixes `> li { height: 200px }`. Combined
+    // with aspect-ratio that gives the tile a definite width
+    // (200 * aspect-ratio), defeating grid stretch and leaving a
+    // ~14px white vertical gap in each wider column. height:auto
+    // + width:100% lets aspect-ratio derive height from the full
+    // column width instead, so tiles touch horizontally too.
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1503 / 1052;
+    background-size: 100% 100%;
+    border-radius: 0;
+    margin: 0;
+
+    .TagTile-lastPostedDiscussion {
+      display: none;
+    }
+    .TagTile-info {
+      // Darker flat overlay: middle-row descriptions （邻里互助/
+      // 茶话闲聊/邻里活动） sit over bright towers/sports field
+      // and were still weak at 0.42 (browser-verified 2026-12-21).
+      // 0.52 keeps the panorama recognizable and, being flat and
+      // identical on every tile, seamless. Mobile cards inherit
+      // this overlay (media query below does not override it).
+      background: rgba(0, 0, 0, 0.52);
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.6);
+      }
+    }
+    .TagTile-name {
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.75);
+    }
+    .TagTile-description {
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 1), 0 0 6px rgba(0, 0, 0, 0.9),
+        0 0 14px rgba(0, 0, 0, 0.75);
+    }
+  }
+}
+
+// Below desktop (core @screen-desktop: 992px; phone 1 column,
+// tablet 2 columns) the 3x3 mosaic cannot line up, and a 3-col
+// mini-grid would make text unreadably small. Instead each card
+// uses the FULL birdview image (grid-full.jpg, whole panorama) zoomed to 175% with a per-card background-position, so
+// every card is a readable standalone picture and no two cards
+// frame the estate identically. Desktop grid above is unchanged.
+// !important overrides the inline grid-N tile background from JS.
+@media (max-width: 991.98px) {
+  .TagTiles.HooeyGrid {
+    gap: 10px;
+    padding: 10px;
+
+    .TagTile.HooeyBoardBg {
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      background-image: url(/assets/board-bg/grid-full.jpg?v=20261221e) !important;
+      background-size: 175% auto;
+      background-repeat: no-repeat;
+
+      &:nth-child(1) { background-position: 0% 0%; }
+      &:nth-child(2) { background-position: 50% 0%; }
+      &:nth-child(3) { background-position: 100% 0%; }
+      &:nth-child(4) { background-position: 0% 50%; }
+      &:nth-child(5) { background-position: 50% 50%; }
+      &:nth-child(6) { background-position: 100% 50%; }
+      &:nth-child(7) { background-position: 0% 100%; }
+      &:nth-child(8) { background-position: 50% 100%; }
+      &:nth-child(9) { background-position: 100% 100%; }
+
+      .TagTile-info {
+        border-radius: 10px;
+      }
+    }
+  }
+}
