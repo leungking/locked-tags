@@ -249,3 +249,33 @@ app.initializers.add('leungking-locked-tags', () => {
     });
   });
 });
+
+// --- Auth modal guidance (owner-community wording) ---
+// Injects plain-Chinese hints into login/sign-up modals: username
+// rules, nickname/display-name behaviour, email verification and
+// invite-code/house binding. Purely presentational; no auth logic.
+function injectAuthHints(): void {
+  try {
+    const signup = document.querySelector('.SignUpModal .Modal-body');
+    if (signup && !signup.querySelector('.HooeyAuthHint')) {
+      const hint = document.createElement('div');
+      hint.className = 'HooeyAuthHint';
+      hint.innerHTML =
+        '<strong>业主注册小提示</strong><br>' +
+        '用户名是登录账号，注册后不能改，请用字母/数字/下划线；昵称之后可在设置里改，帖子里显示的是昵称。' +
+        '邮箱用于验证和找回密码，注册后请查收验证邮件（没收到看垃圾箱）。' +
+        '有邀请码的邻居请填邀请码并选对房屋，认证后可进业委会筹备专区；没有邀请码也可先注册，之后在「我的房屋」里认证。';
+      signup.prepend(hint);
+    }
+    const login = document.querySelector('.LogInModal .Modal-body');
+    if (login && !login.querySelector('.HooeyAuthHint')) {
+      const hint = document.createElement('div');
+      hint.className = 'HooeyAuthHint';
+      hint.innerHTML = '用用户名或邮箱登录。忘记密码点下方「忘记密码」，重置邮件没收到请看垃圾箱。';
+      login.prepend(hint);
+    }
+  } catch (e) { /* never break auth */ }
+}
+if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
+  new MutationObserver(() => injectAuthHints()).observe(document.documentElement, { childList: true, subtree: true });
+}
