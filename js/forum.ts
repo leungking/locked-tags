@@ -195,7 +195,7 @@ app.initializers.add('leungking-locked-tags', () => {
         tiles.attrs.className = ((tiles.attrs.className || tiles.attrs.class || '') + ' HooeyGrid').trim();
         const bgStyle = (board: BoardEntry, idx: number): any => ({
           '--tag-bg': board.color || undefined,
-          backgroundImage: 'url(/assets/board-bg/grid-' + (idx + 1) + '.jpg?v=20261221e)',
+          backgroundImage: 'url(https://ik.imagekit.io/vid/assets/board-bg/grid-' + (idx + 1) + '.jpg?v=20261221e)',
         });
         const textOf = (node: any): string => {
           if (typeof node === 'string') return node;
