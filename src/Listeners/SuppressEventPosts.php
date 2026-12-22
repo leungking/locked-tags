@@ -13,9 +13,12 @@ use Hooey\LockedTags\LockedTagDirectory;
  *
  * Event posts never raise Flarum\Post\Event\Posted (that event is
  * CommentPost-only); extensions create them via
- * Discussion::mergePost(). The Eloquent created/updated hooks are
- * therefore the one place that sees every event-post type,
- * including merged updates of a surviving event post.
+ * Discussion::mergePost(). Each event-post type is its own Post
+ * subclass, and Eloquent model events are named after the concrete
+ * subclass ("eloquent.created: Flarum\Sticky\Post\..."), so an
+ * exact "eloquent.created: Flarum\Post\Post" listener never fires
+ * for them. Wildcard listeners are the one place that sees every
+ * current and future event-post type, including merged updates.
  *
  * Deletion goes through the Post model, which fires the core
  * Deleted event; core's DiscussionMetadataUpdater then recalculates
@@ -25,9 +28,16 @@ use Hooey\LockedTags\LockedTagDirectory;
  */
 class SuppressEventPosts
 {
-    public function handle(Post $post): void
+    /**
+     * Wildcard Eloquent listener: receives the event name and the
+     * payload array, whose first element is the model instance.
+     */
+    public function handle(string $event, array $payload): void
     {
-        if (LockedTagDirectory::isEventPostType((string) $post->type)) {
+        $post = $payload[0] ?? null;
+
+        if ($post instanceof Post
+            && LockedTagDirectory::isEventPostType((string) $post->type)) {
             $post->delete();
         }
     }

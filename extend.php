@@ -1,7 +1,6 @@
 <?php
 
 use Flarum\Extend;
-use Flarum\Post\Post;
 use Hooey\LockedTags\Api\Controllers\LockedTagsController;
 use Hooey\LockedTags\Listeners\SuppressEventPosts;
 
@@ -22,7 +21,9 @@ return [
     // Model deletion fires the core Deleted event, so discussion
     // metadata (comment count, last post) is recalculated by core.
     // Comment posts are never touched.
+    // Wildcards: Eloquent events are named after the concrete
+    // event-post subclass, so exact Post::class listeners miss them.
     (new Extend\Event())
-        ->listen('eloquent.created: '.Post::class, SuppressEventPosts::class)
-        ->listen('eloquent.updated: '.Post::class, SuppressEventPosts::class),
+        ->listen('eloquent.created: *', SuppressEventPosts::class)
+        ->listen('eloquent.updated: *', SuppressEventPosts::class),
 ];
