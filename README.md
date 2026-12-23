@@ -36,3 +36,16 @@ php flarum cache:clear
 
 Requires `flarum/core ^2.1`, `flarum/tags ^2.1`, PHP `^8.3`.
 MIT license.
+
+## Core upgrade notes
+
+All custom behaviour lives in this extension; no core files are
+patched. It uses public extension points (`Extend\Frontend/Routes/
+Event/Locales`) and frontend `extend()` on core components
+(`IndexSidebar`, `TagsPage`), plus the lazy `LogInModal` chunk via
+`flarum.reg.asyncModuleImport`. `composer.json` requires
+`flarum/core ^2.1`: minor 2.x upgrades follow backup ->
+`composer update flarum/core -W` -> `php flarum migrate` ->
+`php flarum cache:clear` -> regression (sidebar locks, nine-grid,
+event-post suppression, login modal). A major core release needs
+the constraint widened and the lazy-component names re-checked.
