@@ -256,18 +256,6 @@ app.initializers.add('leungking-locked-tags', () => {
 // invite-code/house binding. Purely presentational; no auth logic.
 function injectAuthHints(): void {
   try {
-    const signup = document.querySelector('.SignUpModal .Modal-body');
-    if (signup && !signup.querySelector('.HooeyAuthHint')) {
-      const hint = document.createElement('div');
-      hint.className = 'HooeyAuthHint';
-      hint.innerHTML =
-        '<strong>业主注册小提示</strong>' +
-        '<div>① 用户名是登录账号，注册后不能改</div>' +
-        '<div>② 填邀请码，房屋会自动带出</div>' +
-        '<div>③ 昵称注册后再设置，不用现在填</div>' +
-        '<div>④ 验证邮件没收到，看一下垃圾箱</div>';
-      signup.prepend(hint);
-    }
     const login = document.querySelector('.LogInModal .Modal-body');
     if (login && !login.querySelector('.HooeyAuthHint')) {
       const hint = document.createElement('div');
