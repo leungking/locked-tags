@@ -260,7 +260,7 @@ function injectAuthHints(): void {
     if (login && !login.querySelector('.HooeyAuthHint')) {
       const hint = document.createElement('div');
       hint.className = 'HooeyAuthHint';
-      hint.innerHTML = '<strong>登录小提示</strong><div>用户名、邮箱都能登录；填房号（如 xxxx）会带出房屋和昵称，点选后输密码</div><div>忘记密码点下方「忘记密码」，重置邮件没收到看垃圾箱</div>';
+      hint.innerHTML = '<strong>登录小提示</strong><div>昵称、邮箱都能登录；填房号（如 xxxx）会带出房屋和昵称，点选后输密码</div><div>忘记密码点下方「忘记密码」，重置邮件没收到看垃圾箱</div>';
       login.prepend(hint);
     }
   } catch (e) { /* never break auth */ }
