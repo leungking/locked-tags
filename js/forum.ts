@@ -261,17 +261,18 @@ function injectAuthHints(): void {
       const hint = document.createElement('div');
       hint.className = 'HooeyAuthHint';
       hint.innerHTML =
-        '<strong>业主注册小提示</strong><br>' +
-        '用户名是登录账号，注册后不能改，请用字母/数字/下划线；昵称之后可在设置里改，帖子里显示的是昵称。' +
-        '邮箱用于验证和找回密码，注册后请查收验证邮件（没收到看垃圾箱）。' +
-        '有邀请码的邻居请填邀请码并选对房屋，认证后可进业委会筹备专区；没有邀请码也可先注册，之后在「我的房屋」里认证。';
+        '<strong>业主注册小提示</strong>' +
+        '<div>① 用户名是登录账号，注册后不能改</div>' +
+        '<div>② 填邀请码，房屋会自动带出</div>' +
+        '<div>③ 昵称注册后再设置，不用现在填</div>' +
+        '<div>④ 验证邮件没收到，看一下垃圾箱</div>';
       signup.prepend(hint);
     }
     const login = document.querySelector('.LogInModal .Modal-body');
     if (login && !login.querySelector('.HooeyAuthHint')) {
       const hint = document.createElement('div');
       hint.className = 'HooeyAuthHint';
-      hint.innerHTML = '用用户名或邮箱登录。忘记密码点下方「忘记密码」，重置邮件没收到请看垃圾箱。';
+      hint.innerHTML = '<strong>登录小提示</strong><div>用户名、邮箱、房屋号（如 42栋三单元2907）都能登录</div><div>忘记密码点下方「忘记密码」，重置邮件没收到看垃圾箱</div>';
       login.prepend(hint);
     }
   } catch (e) { /* never break auth */ }
