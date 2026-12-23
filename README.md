@@ -1,6 +1,6 @@
 # 带锁版块目录 (leungking/locked-tags)
 
-Flarum 2.1 extension for the 璟邻 community forum.
+Flarum 2.1 extension for a community forum.
 
 ## What it does
 
