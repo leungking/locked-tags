@@ -250,25 +250,6 @@ app.initializers.add('leungking-locked-tags', () => {
   });
 });
 
-// --- Auth modal guidance (owner-community wording) ---
-// Injects plain-Chinese hints into login/sign-up modals: username
-// rules, nickname/display-name behaviour, email verification and
-// invite-code/house binding. Purely presentational; no auth logic.
-function injectAuthHints(): void {
-  try {
-    const login = document.querySelector('.LogInModal .Modal-body');
-    if (login && !login.querySelector('.HooeyAuthHint')) {
-      const hint = document.createElement('div');
-      hint.className = 'HooeyAuthHint';
-      hint.innerHTML = '<strong>登录小提示</strong><div>昵称、邮箱都能登录；填房号（如 xxxx）会带出房屋和昵称，点选后输密码</div><div>忘记密码点下方「忘记密码」，重置邮件没收到看垃圾箱</div>';
-      login.prepend(hint);
-    }
-  } catch (e) { /* never break auth */ }
-}
-if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
-  new MutationObserver(() => injectAuthHints()).observe(document.documentElement, { childList: true, subtree: true });
-}
-
 // --- Infinite scroll + back-to-top ---
 // Core DiscussionList only renders a "load more" button (no scroll
 // loading); core PostStream already auto-loads on scroll, its button
