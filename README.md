@@ -49,3 +49,7 @@ Event/Locales`) and frontend `extend()` on core components
 `php flarum cache:clear` -> regression (sidebar locks, nine-grid,
 event-post suppression, login modal). A major core release needs
 the constraint widened and the lazy-component names re-checked.
+
+## 后台配置（1.2.0）
+
+后台 → 扩展 → 带锁版块目录可开关（默认全开）：显示带锁版块、隐藏系统事件帖、无限滚动、回到顶部按钮。

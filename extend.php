@@ -9,6 +9,16 @@ return [
         ->js(__DIR__.'/js/dist/forum.js')
         ->css(__DIR__.'/less/forum.less'),
 
+    (new Extend\Frontend('admin'))->js(__DIR__.'/js/admin.js'),
+
+    (new Extend\Settings())
+        ->default('leungking-locked-tags.show_locked_boards', '1')
+        ->default('leungking-locked-tags.suppress_event_posts', '1')
+        ->default('leungking-locked-tags.infinite_scroll', '1')
+        ->default('leungking-locked-tags.back_to_top', '1')
+        ->serializeToForum('lockedTagsInfiniteScroll', 'leungking-locked-tags.infinite_scroll')
+        ->serializeToForum('lockedTagsBackToTop', 'leungking-locked-tags.back_to_top'),
+
     new Extend\Locales(__DIR__.'/locale'),
 
     (new Extend\Routes('api'))

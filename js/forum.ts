@@ -259,6 +259,20 @@ app.initializers.add('leungking-locked-tags', () => {
 // (core replaces it with a spinner while loading, then renders a
 // fresh button if another page exists), which prevents duplicates.
 // The button stays in the DOM as a manual fallback.
+// Admin switches serialized to the forum payload (default on;
+// app.forum is not ready this early, read the payload directly).
+function hooeySetting(name: string): boolean {
+  try {
+    const el = document.getElementById('flarum-json-payload');
+    const payload = el ? JSON.parse(el.textContent || '{}') : {};
+    const attrs = ((payload.resources || [])[0] || {}).attributes || {};
+    const v = attrs[name];
+    return v === undefined || v === null || String(v) !== '0';
+  } catch (e) {
+    return true;
+  }
+}
+
 let hooeyAutoLoaded = false;
 function hooeyWatchLoadMore(): void {
   try {
@@ -347,8 +361,8 @@ function hooeyBackToTop(): void {
 }
 if (typeof document !== 'undefined') {
   const hooeyInitScroll = () => {
-    hooeyWatchLoadMore();
-    hooeyBackToTop();
+    if (hooeySetting('lockedTagsInfiniteScroll')) hooeyWatchLoadMore();
+    if (hooeySetting('lockedTagsBackToTop')) hooeyBackToTop();
   };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', hooeyInitScroll);

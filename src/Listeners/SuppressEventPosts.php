@@ -3,6 +3,7 @@
 namespace Hooey\LockedTags\Listeners;
 
 use Flarum\Post\Post;
+use Flarum\Settings\SettingsRepositoryInterface;
 use Hooey\LockedTags\LockedTagDirectory;
 
 /**
@@ -28,12 +29,21 @@ use Hooey\LockedTags\LockedTagDirectory;
  */
 class SuppressEventPosts
 {
+    public function __construct(private SettingsRepositoryInterface $settings)
+    {
+    }
+
     /**
      * Wildcard Eloquent listener: receives the event name and the
      * payload array, whose first element is the model instance.
      */
     public function handle(string $event, array $payload): void
     {
+        // Admin switch (default on): when off, event posts stay.
+        if ((string) $this->settings->get('leungking-locked-tags.suppress_event_posts', '1') === '0') {
+            return;
+        }
+
         $post = $payload[0] ?? null;
 
         if ($post instanceof Post
