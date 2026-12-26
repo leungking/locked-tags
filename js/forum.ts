@@ -38,8 +38,10 @@ let directoryRetries = 0;
 function loadDirectory(): void {
   if (directory || directoryLoading) return;
   directoryLoading = true;
-  (app as any)
-    .request({ method: 'GET', url: '/api/hooey/locked-tags' })
+  // Plain fetch: app.request reads session.csrfToken, but the
+  // initializer runs before boot() creates app.session.
+  fetch('/api/hooey/locked-tags')
+    .then((r) => r.json())
     .then((res: any) => {
       directory = (res && res.data) || null;
       directoryLoading = false;
