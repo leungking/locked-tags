@@ -12,7 +12,7 @@
         "color": "#ffffff",
         "name": "fas fa-lock"
       },
-      "title": "带锁版块目录"
+      "title": "lk 带锁版块目录"
     }
   },
   "license": "MIT",
@@ -23,5 +23,5 @@
     "php": "^8.3"
   },
   "type": "flarum-extension",
-  "version": "1.2.4"
+  "version": "1.2.5"
 }
