@@ -33,7 +33,7 @@ class LockedTagsController implements RequestHandlerInterface
             ->whereNotNull('position')
             ->whereNull('parent_id')
             ->orderBy('position')
-            ->get(['id', 'name', 'slug', 'color', 'description', 'position', 'is_restricted']);
+            ->get(['id', 'name', 'slug', 'color', 'icon', 'description', 'position', 'is_restricted']);
 
         // Admin switch: hide locked boards from the directory
         // entirely (default: show them with a lock).
@@ -51,6 +51,7 @@ class LockedTagsController implements RequestHandlerInterface
                 'name' => $tag->name,
                 'slug' => $tag->slug,
                 'color' => $tag->color,
+                'icon' => $tag->icon,
                 'description' => $tag->description,
                 'position' => $tag->position,
                 'restricted' => (bool) $tag->is_restricted,

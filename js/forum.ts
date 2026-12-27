@@ -19,6 +19,7 @@ interface BoardEntry {
   name: string;
   slug: string;
   color: string | null;
+  icon: string | null;
   description: string | null;
   position: number;
   restricted: boolean;
@@ -38,10 +39,8 @@ let directoryRetries = 0;
 function loadDirectory(): void {
   if (directory || directoryLoading) return;
   directoryLoading = true;
-  // Plain fetch: app.request reads session.csrfToken, but the
-  // initializer runs before boot() creates app.session.
-  fetch('/api/hooey/locked-tags')
-    .then((r) => r.json())
+  (app as any)
+    .request({ method: 'GET', url: '/api/hooey/locked-tags' })
     .then((res: any) => {
       directory = (res && res.data) || null;
       directoryLoading = false;
@@ -101,7 +100,7 @@ function lockedItem(board: BoardEntry): any {
     [
       m('span.Button-icon.text-colored.icon.TagIcon', {
         style: board.color ? { '--color': board.color } : undefined,
-      }),
+      }, board.icon ? m('i.icon.' + board.icon.split(/\s+/).join('.'), { 'aria-hidden': 'true' }) : null),
       m('span.Button-label', board.name),
       m('i.icon.fas.fa-lock.HooeyLockedTag-lock', { 'aria-hidden': 'true' }),
     ]
@@ -171,7 +170,7 @@ app.initializers.add('leungking-locked-tags', () => {
             [
               m('span.Button-icon.text-colored.icon.TagIcon', {
                 style: board.color ? { '--color': board.color } : undefined,
-              }),
+              }, board.icon ? m('i.icon.' + board.icon.split(/\s+/).join('.'), { 'aria-hidden': 'true' }) : null),
               m('span.Button-label', board.name),
             ]
           ),
@@ -237,7 +236,7 @@ app.initializers.add('leungking-locked-tags', () => {
                 onclick: (e: Event) => { e.preventDefault(); onLockedClick(board); },
               }, [
                 m('div.TagTile-heading',
-                  m('h3.TagTile-name', [board.name + ' ', m('i.icon.fas.fa-lock.HooeyLockedTile-lock', { 'aria-hidden': 'true' })])),
+                  m('h3.TagTile-name', [board.icon ? m('i.icon.' + board.icon.split(/\s+/).join('.'), { 'aria-hidden': 'true' }) : null, ' ' + board.name + ' ', m('i.icon.fas.fa-lock.HooeyLockedTile-lock', { 'aria-hidden': 'true' })])),
                 board.description ? m('p.TagTile-description', board.description) : null,
               ]))
           );
