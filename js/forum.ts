@@ -79,6 +79,25 @@ function onLockedClick(board: BoardEntry): void {
   if (m && m.route) m.route.set('/my-houses');
 }
 
+// Native tagIcon() helper: a board WITH an icon renders the bare
+// <i class="Button-icon text-colored icon fas fa-…"> glyph; only an
+// icon-less board gets the empty coloured square
+// <span class="Button-icon text-colored icon TagIcon"> (.TagIcon is
+// a 16x16 block with background: var(--color)). Wrapping the glyph
+// inside that square painted it in --color on a --color background,
+// so the locked board showed a solid coloured block (glyph
+// camouflaged), not a missing-font tofu and not a lock conflict.
+function boardIcon(board: BoardEntry): any {
+  const style = board.color ? { '--color': board.color } : undefined;
+  if (board.icon) {
+    return m('i.Button-icon.text-colored.icon.' + board.icon.split(/\s+/).join('.'), {
+      style,
+      'aria-hidden': 'true',
+    });
+  }
+  return m('span.Button-icon.text-colored.icon.TagIcon', { style });
+}
+
 function lockedItem(board: BoardEntry): any {
   // Markup must be IDENTICAL to native TagLinkButton, which renders
   // <a class="TagLinkButton hasIcon LinkButton"> (no .Button class).
@@ -98,9 +117,7 @@ function lockedItem(board: BoardEntry): any {
       },
     },
     [
-      m('span.Button-icon.text-colored.icon.TagIcon', {
-        style: board.color ? { '--color': board.color } : undefined,
-      }, board.icon ? m('i.icon.' + board.icon.split(/\s+/).join('.'), { 'aria-hidden': 'true' }) : null),
+      boardIcon(board),
       m('span.Button-label', board.name),
       m('i.icon.fas.fa-lock.HooeyLockedTag-lock', { 'aria-hidden': 'true' }),
     ]
@@ -168,9 +185,7 @@ app.initializers.add('leungking-locked-tags', () => {
               style: board.color ? { '--color': board.color } : undefined,
             },
             [
-              m('span.Button-icon.text-colored.icon.TagIcon', {
-                style: board.color ? { '--color': board.color } : undefined,
-              }, board.icon ? m('i.icon.' + board.icon.split(/\s+/).join('.'), { 'aria-hidden': 'true' }) : null),
+              boardIcon(board),
               m('span.Button-label', board.name),
             ]
           ),
