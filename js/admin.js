@@ -28,6 +28,12 @@
         type: 'bool',
         label: '回到顶部按钮',
         help: '页面右下角的圆形回到顶部按钮。',
+      })
+      .registerSetting({
+        setting: 'leungking-locked-tags.vr_archive_require_login',
+        type: 'bool',
+        label: 'VR存档需要登录',
+        help: '开启：VR存档链接 只有登录论坛用户能看，游客跳登录。关闭：游客也能直接看。只影响这个VR链接，不影响论坛版块和其它页面。',
       });
   });
 })();

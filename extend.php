@@ -16,6 +16,7 @@ return [
         ->default('leungking-locked-tags.suppress_event_posts', '1')
         ->default('leungking-locked-tags.infinite_scroll', '1')
         ->default('leungking-locked-tags.back_to_top', '1')
+        ->default('leungking-locked-tags.vr_archive_require_login', '1')
         ->serializeToForum('lockedTagsInfiniteScroll', 'leungking-locked-tags.infinite_scroll')
         ->serializeToForum('lockedTagsBackToTop', 'leungking-locked-tags.back_to_top'),
 
